@@ -3,25 +3,26 @@
 
 namespace ATM_simulator.Models;
 
-abstract class Account(int id, string name, int numberAccount, decimal balance)
+public class Account
 {
-    private int Id { get; set;} = id;
+    public int Id { get; set;} 
 
-    public string? Name { get; set;} = name;
+    public string? Holder { get; set;} 
 
-    protected int NumberAccount { get; set;} = numberAccount;
+    public int NumberAccount { get; set;} 
 
-    private decimal Balance { get; set;} = balance;
+    public decimal Balance { get; private set;}
 
-    public decimal Withdraw()
+    public List<Transaction> Transactions { get; set;} = [];
+
+    public void Withdraw(decimal value)
     {
-            
-        return 1;
+            Balance += value;
     } 
 
-    public decimal Deposit()
+    public void Deposit(decimal value)
     {
-        return 1;
+        Balance -= value;
     }  
 
 }

@@ -1,17 +1,14 @@
 ﻿using ATM_simulator.Data;
-using ATM_simulator.Models;
-using Microsoft.EntityFrameworkCore;
-
-using var context = new ATM_simulatorContext();
+using ATM_simulator.Repositories;
+using Microsoft.Extensions.DependencyInjection;
 
 
+var services = new ServiceCollection();
+
+services.AddDbContext<ATM_simulatorContext>();
+
+services.AddScoped<AccountRepository>();
+
+var serviceProvider = services.BuildServiceProvider();
 
 
-
-
-var accounts = context.Accounts.ToList();
-
-foreach (var account in accounts)
-{
-    Console.WriteLine($"Holder: {account.Holder}");
-}

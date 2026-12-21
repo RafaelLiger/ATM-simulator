@@ -7,7 +7,7 @@ public class ATM_simulatorContext : DbContext
 {
 
     public DbSet<Account> Accounts { get; set;}
-    public DbSet<Transaction> Transactions { get; set;}
+    public DbSet<AccountTransaction> Transactions { get; set;}
 
     // protected override void OModelCreating(ModelBuilder modelBuilder)
     // {

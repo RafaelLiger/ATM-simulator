@@ -13,16 +13,6 @@ public class Account
 
     public decimal Balance { get; private set;}
 
-    public List<Transaction> Transactions { get; set;} = [];
-
-    public void Withdraw(decimal value)
-    {
-            Balance += value;
-    } 
-
-    public void Deposit(decimal value)
-    {
-        Balance -= value;
-    }  
+    public List<AccountTransaction> Transactions { get; set;} = []; 
 
 }

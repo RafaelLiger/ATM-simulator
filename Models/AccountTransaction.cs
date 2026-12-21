@@ -2,7 +2,7 @@ using ATM_simulator.Enums;
 
 namespace ATM_simulator.Models;
 
-public class Transaction
+public class AccountTransaction
 {
     public int Id { get; set;}
 

@@ -12,7 +12,7 @@ public class AccountTransaction
 
     public DateTime DateTime { get; set;}
 
-    public int AccountId {get; set;}
+    public int AccountId {get; set;} // chave estrangeira para a tabela Account
 
-    public Account? Account { get; set;}
+    public Account? Account { get; set;} // propriedade de navegação para a tabela Account(relacionamento entre as tabelas AccountTransaction e Account)
 }

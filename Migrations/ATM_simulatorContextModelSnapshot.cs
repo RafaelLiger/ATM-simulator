@@ -33,7 +33,7 @@ namespace ATM_simulator.Migrations
                     b.Property<decimal>("Balance")
                         .HasColumnType("numeric");
 
-                    b.Property<string>("Holder")
+                    b.Property<string>("Name")
                         .HasColumnType("text");
 
                     b.Property<int>("NumberAccount")
@@ -74,7 +74,7 @@ namespace ATM_simulator.Migrations
             modelBuilder.Entity("ATM_simulator.Models.AccountTransaction", b =>
                 {
                     b.HasOne("ATM_simulator.Models.Account", "Account")
-                        .WithMany("Transactions")
+                        .WithMany("Transaction")
                         .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -84,7 +84,7 @@ namespace ATM_simulator.Migrations
 
             modelBuilder.Entity("ATM_simulator.Models.Account", b =>
                 {
-                    b.Navigation("Transactions");
+                    b.Navigation("Transaction");
                 });
 #pragma warning restore 612, 618
         }

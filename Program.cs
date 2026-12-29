@@ -1,28 +1,19 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
-using ATM_simulator.Data;
+﻿using ATM_simulator.Data;
 using ATM_simulator.Repositories;
-using ATM_simulator.Models;
+using ATM_simulator.Services;
+using ATM_simulator.Presentation;
 
+var context = new ATM_simulatorContext();
 
+var accountRepository = new AccountRepository(context);
+var transactionRepository = new TransactionRepository(context);
 
+var accountService = new AccountService(
+    accountRepository,
+    transactionRepository
+);
 
-var services = new ServiceCollection();
+var menu = new ATMMenu(accountService);
 
-services.AddDbContext<ATM_simulatorContext>();
-
-services.AddScoped<AccountRepository>();
-
-var serviceProvider = services.BuildServiceProvider();
-
-Account account = new Account();
-
-account.Deposit(500);
-
-Console.WriteLine($"Saldo: {account.Balance}");
-
-account.Withdraw(100);
-
-Console.WriteLine($"Saldo: {account.Balance}");
-
+await menu.RunMenu();
 

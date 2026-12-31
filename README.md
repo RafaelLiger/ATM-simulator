@@ -14,7 +14,17 @@ dotnet ef database update
 dotnet run
 ```
 
-O programa solicita o número da conta ao iniciar. Cadastre uma conta antes de usá-lo.
+### Inicialização do sistema
+
+Ao iniciar, o programa solicita o número da conta de um usuário já cadastrado no banco de dados. Certifique-se de que existam contas cadastradas antes de utilizar o sistema.
+
+#### Exemplo de SQL para cadastrar dois usuários
+
+```sql
+INSERT INTO "Accounts" ("Name", "NumberAccount", "Balance")
+VALUES
+    ('Carlos Mendes', 100001, 1500.00),
+    ('Julia Ferreira', 100007, 2800.00);
 
 ## Arquitetura e funcionamento
 

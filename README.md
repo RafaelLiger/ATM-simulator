@@ -1,12 +1,29 @@
 # ATM-simulator
 
-Simulador de caixa eletrônico em C#/.NET 10, com PostgreSQL e Entity Framework Core. Permite consultar saldo, depositar, sacar e consultar o extrato de uma conta.
+**Simulador de caixa eletrônico desenvolvido em C#/.NET 10, com PostgreSQL e Entity Framework Core.**
 
-## Executar
+O sistema permite consultar saldo, depositar, sacar e consultar o extrato de uma conta bancária.
 
-1. Instale o .NET 10 SDK, o PostgreSQL e a ferramenta `dotnet-ef` 10.
-2. Configure usuário, senha e demais parâmetros PostgreSQL em `Data/ATM_simulatorContext.cs`; crie o banco `ATM`.
-3. Na raiz do projeto:
+![C#](https://img.shields.io/badge/C%23-.NET%2010-512BD4?logo=dotnet)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
+![Entity Framework Core](https://img.shields.io/badge/Entity%20Framework-Core-512BD4)
+![Status](https://img.shields.io/badge/Status-Concluído-success)
+
+---
+
+## Pré-requisitos
+
+Antes de executar o projeto, instale:
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [PostgreSQL](https://www.postgresql.org/download/)
+- Ferramenta `dotnet-ef` 10
+
+## Executar o projeto
+
+1. Configure usuário, senha e demais parâmetros PostgreSQL em `Data/ATM_simulatorContext.cs`.
+2. Crie o banco de dados `ATM`.
+3. Na raiz do projeto, execute os comandos:
 
 ```bash
 dotnet restore
@@ -25,10 +42,21 @@ INSERT INTO "Accounts" ("Name", "NumberAccount", "Balance")
 VALUES
     ('Carlos Mendes', 100001, 1500.00),
     ('Julia Ferreira', 100007, 2800.00);
+```
+
+Após executar o SQL, informe `100001` ou `100007` ao iniciar o programa para acessar uma das contas.
+
+---
 
 ## Arquitetura e funcionamento
 
-O `Program` instancia o contexto, os repositórios, o serviço e o menu. O menu chama o serviço; o serviço busca a conta, aplica as regras do domínio e usa os repositórios para persistir ou consultar dados. Depósitos e saques registram uma transação e salvam as alterações. Conta inexistente, valor inválido e saldo insuficiente geram exceções próprias, não capturadas pelo menu.
+O `Program` instancia o contexto, os repositórios, o serviço e o menu.
+
+O menu chama o serviço; o serviço busca a conta, aplica as regras do domínio e usa os repositórios para persistir ou consultar dados.
+
+Depósitos e saques registram uma transação e salvam as alterações.
+
+Conta inexistente, valor inválido e saldo insuficiente geram exceções próprias, não capturadas pelo menu.
 
 ### Classes e contratos
 
@@ -180,9 +208,19 @@ flowchart TD
     error --> stop([Operação interrompida])
 ```
 
+---
+
 ## Banco de dados
 
-O contexto usa PostgreSQL (banco `ATM`). `Type` é armazenado como inteiro: `Deposit = 0`, `Withdraw = 1`. A FK `AccountId` é obrigatória, indexada e configurada com exclusão em cascata.
+O contexto usa PostgreSQL (banco `ATM`).
+
+- `Type` é armazenado como inteiro:
+  - `Deposit = 0`
+  - `Withdraw = 1`
+- A FK `AccountId` é obrigatória e indexada.
+- A relação está configurada com exclusão em cascata.
+
+### Modelo entidade-relacionamento
 
 ```mermaid
 erDiagram
@@ -202,4 +240,8 @@ erDiagram
     }
 ```
 
-As migrações `RenomeiaTabela` e `UpdateAccountModel` criam as tabelas `Accounts` e `Transactions` e renomeiam `Accounts.Holder` para `Accounts.Name`; `ATM_simulatorContextModelSnapshot` registra o modelo atual.
+### Migrações
+
+As migrações `RenomeiaTabela` e `UpdateAccountModel` criam as tabelas `Accounts` e `Transactions` e renomeiam `Accounts.Holder` para `Accounts.Name`.
+
+`ATM_simulatorContextModelSnapshot` registra o modelo atual.

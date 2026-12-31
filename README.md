@@ -180,7 +180,7 @@ flowchart TD
     menu -->|2| deposit[Solicitar valor do depósito]
     menu -->|3| withdraw[Solicitar valor do saque]
     menu -->|4| statement[Buscar e exibir transações da conta]
-    menu -->|0| end([Encerrar])
+    menu -->|0| finish([Encerrar])
     menu -->|Outra| invalid[Informar opção inválida]
     invalid --> menu
     deposit --> find[Buscar conta pelo número]

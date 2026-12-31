@@ -6,12 +6,17 @@ public class ATMMenu
 {
     private readonly AccountService _accountService;
 
+    private int _numberAccount;
+
     public ATMMenu(AccountService accountService)
     {
         _accountService = accountService;
+
+        _numberAccount = ReadAccountNumber();
     }
     public void DisplayMenu()
     {
+        Console.WriteLine();
         Console.WriteLine("===== CAIXA ELETRÔNICO =====");
         Console.WriteLine("1 - Consultar saldo");
         Console.WriteLine("2 - Realizar depósito");
@@ -43,7 +48,7 @@ public class ATMMenu
             DisplayMenu();
 
             var option = ReadOption();
-
+            
             if (!IsValidOption(option))
             {
                 Console.WriteLine("Opção inválida. Tente novamente.");
@@ -89,7 +94,7 @@ public class ATMMenu
 
     public async Task ShowBalance()
     {
-        var numberAccount = ReadAccountNumber();
+        var numberAccount = _numberAccount;
 
         var balance = await _accountService.GetBalance(numberAccount);
 
@@ -107,7 +112,7 @@ public class ATMMenu
 
     public async Task MakeDeposit()
     {
-        var numberAccount = ReadAccountNumber();
+        var numberAccount = _numberAccount;
 
         var value = ReadAmount();
 
@@ -118,7 +123,7 @@ public class ATMMenu
 
     public async Task MakeWithdraw()
     {
-        var numberAccount = ReadAccountNumber();
+        var numberAccount = _numberAccount;
         var value = ReadAmount();
 
         await _accountService.Withdraw(numberAccount, value);
@@ -128,7 +133,7 @@ public class ATMMenu
 
     public async Task ShowStatement()
     {
-        var numberAccount = ReadAccountNumber();
+        var numberAccount = _numberAccount;
 
         var transactions = await _accountService.GetStatement(numberAccount);
 
@@ -150,5 +155,4 @@ public class ATMMenu
 
         Console.WriteLine("===================");
     }
-
 }

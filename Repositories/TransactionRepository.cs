@@ -1,4 +1,3 @@
-
 using ATM_simulator.Data;
 using ATM_simulator.Models;
 

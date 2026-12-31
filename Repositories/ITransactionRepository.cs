@@ -1,5 +1,3 @@
-
-
 using ATM_simulator.Models;
 
 namespace ATM_simulator.Repositories;

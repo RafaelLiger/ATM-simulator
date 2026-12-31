@@ -1,8 +1,6 @@
-
 using ATM_simulator.Data;
 using ATM_simulator.Models;
 using Microsoft.EntityFrameworkCore;
-
 
 namespace ATM_simulator.Repositories;
 
@@ -25,5 +23,4 @@ public class AccountRepository : IAccountRepository
     {
         await _context.SaveChangesAsync();
     }
-
 }

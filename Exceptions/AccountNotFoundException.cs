@@ -1,5 +1,3 @@
-
-
 namespace ATM_simulator.Exceptions;
 
 public class AccountNotFoundException : Exception

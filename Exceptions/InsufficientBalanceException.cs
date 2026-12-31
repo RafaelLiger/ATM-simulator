@@ -1,4 +1,3 @@
-
 namespace ATM_simulator.Exceptions;
 
 public class InsufficientBalanceException : Exception

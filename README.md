@@ -1,134 +1,195 @@
 # ATM-simulator
 
-[Português](#atm-simulator) | [English](#english-version)
+Simulador de caixa eletrônico em C#/.NET 10, com PostgreSQL e Entity Framework Core. Permite consultar saldo, depositar, sacar e consultar o extrato de uma conta.
 
-Este projeto é um desafio de programação orientada a objetos em C# para praticar os princípios **SOLID**, usando a simulação de um caixa eletrônico como contexto.
+## Executar
 
-![C#](https://img.shields.io/badge/C%23-linguagem-239120?logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-plataforma-512BD4?logo=dotnet&logoColor=white)
-
-## Como executar
-
-1. Instale o **SDK do .NET**.
-2. Clone o repositório e entre na pasta do projeto.
-3. Localize o arquivo `.csproj` e execute:
+1. Instale o .NET 10 SDK, o PostgreSQL e a ferramenta `dotnet-ef` 10.
+2. Configure usuário, senha e demais parâmetros PostgreSQL em `Data/ATM_simulatorContext.cs`; crie o banco `ATM`.
+3. Na raiz do projeto:
 
 ```bash
-dotnet restore <caminho-do-arquivo.csproj>
-dotnet run --project <caminho-do-arquivo.csproj>
+dotnet restore
+dotnet ef database update
+dotnet run
 ```
 
-Substitua `<caminho-do-arquivo.csproj>` pelo caminho do arquivo encontrado. O comando `dotnet run` compila e inicia o programa.
+O programa solicita o número da conta ao iniciar. Cadastre uma conta antes de usá-lo.
 
-## Diagramas
+## Arquitetura e funcionamento
 
-Os diagramas abaixo mostram um modelo conceitual do domínio e um fluxo de uso esperado para a simulação.
+O `Program` instancia o contexto, os repositórios, o serviço e o menu. O menu chama o serviço; o serviço busca a conta, aplica as regras do domínio e usa os repositórios para persistir ou consultar dados. Depósitos e saques registram uma transação e salvam as alterações. Conta inexistente, valor inválido e saldo insuficiente geram exceções próprias, não capturadas pelo menu.
 
-### Classes
+### Classes e contratos
 
 ```mermaid
 classDiagram
-		class CaixaEletronico {
-			+iniciarAtendimento()
-		}
-		class Cliente {
-			+identificar()
-		}
-		class Conta {
-			+consultarSaldo()
-			+realizarOperacao()
-		}
-		class Operacao {
-			<<interface>>
-			+executar(conta)
-		}
-		class Saque
-		class Deposito
-		class ConsultaSaldo
-		Cliente --> CaixaEletronico : utiliza
-		CaixaEletronico --> Conta : atende
-		Conta --> Operacao : recebe
-		Operacao <|.. Saque
-		Operacao <|.. Deposito
-		Operacao <|.. ConsultaSaldo
+    class Program {
+        <<entry point>>
+    }
+    class ATMMenu {
+        -AccountService _accountService
+        -int _numberAccount
+        +DisplayMenu()
+        +ReadOption() string
+        +IsValidOption(option) bool
+        +RunMenu() Task
+        +ReadAccountNumber() int
+        +ShowBalance() Task
+        +ReadAmount() decimal
+        +MakeDeposit() Task
+        +MakeWithdraw() Task
+        +ShowStatement() Task
+    }
+    class AccountService {
+        -IAccountRepository _accountRepository
+        -ITransactionRepository _transactionRepository
+        +GetBalance(numberAccount) Task~decimal~
+        +Deposit(numberAccount, value) Task
+        +Withdraw(numberAccount, value) Task
+        +GetStatement(numberAccount) Task~List~
+    }
+    class IAccountRepository {
+        <<interface>>
+        +GetAccount(numberAccount) Task~Account?~
+        +SaveChangesAsync() Task
+    }
+    class ITransactionRepository {
+        <<interface>>
+        +AddTransaction(transaction) Task
+        +GetStatement(accountId) Task~List~
+    }
+    class AccountRepository {
+        -ATM_simulatorContext _context
+        +GetAccount(numberAccount) Task~Account?~
+        +SaveChangesAsync() Task
+    }
+    class TransactionRepository {
+        -ATM_simulatorContext _context
+        +AddTransaction(transaction) Task
+        +GetStatement(accountId) Task~List~
+    }
+    class ATM_simulatorContext {
+        +DbSet~Account~ Accounts
+        +DbSet~AccountTransaction~ Transactions
+        +OnConfiguring(optionsBuilder)
+        +OnModelCreating(modelBuilder)
+    }
+    class Account {
+        +int Id
+        +string Name
+        +int NumberAccount
+        +decimal Balance
+        +IReadOnlyCollection~AccountTransaction~ Transaction
+        +Deposit(value)
+        +Withdraw(value)
+    }
+    class AccountTransaction {
+        +int Id
+        +decimal Value
+        +TransactionType Type
+        +DateTime DateTime
+        +int AccountId
+        +Account Account
+    }
+    class TransactionType {
+        <<enumeration>>
+        Deposit
+        Withdraw
+    }
+    class AccountNotFoundException {
+        +AccountNotFoundException(message)
+    }
+    class InsufficientBalanceException {
+        +InsufficientBalanceException(message)
+    }
+    class InvalidTransactionAmountException {
+        +InvalidTransactionAmountException(message)
+    }
+    class Exception
+
+    Program ..> ATM_simulatorContext : configura
+    Program ..> AccountRepository : instancia
+    Program ..> TransactionRepository : instancia
+    Program ..> AccountService : instancia
+    Program ..> ATMMenu : inicia
+    ATMMenu --> AccountService : usa
+    AccountService --> IAccountRepository : consulta e salva
+    AccountService --> ITransactionRepository : registra e lista
+    IAccountRepository <|.. AccountRepository
+    ITransactionRepository <|.. TransactionRepository
+    AccountRepository --> ATM_simulatorContext
+    TransactionRepository --> ATM_simulatorContext
+    ATM_simulatorContext --> Account
+    ATM_simulatorContext --> AccountTransaction
+    Account "1" *-- "0..*" AccountTransaction : Transaction
+    AccountTransaction --> TransactionType
+    AccountService ..> AccountNotFoundException : lança
+    Account ..> InsufficientBalanceException : lança
+    Account ..> InvalidTransactionAmountException : lança
+    Exception <|-- AccountNotFoundException
+    Exception <|-- InsufficientBalanceException
+    Exception <|-- InvalidTransactionAmountException
 ```
 
-### Caso de uso
+### Fluxo de operações
 
 ```mermaid
-flowchart LR
-		cliente[Cliente] --> iniciar((Iniciar atendimento))
-		cliente --> identificar((Identificar-se))
-		cliente --> consultar((Consultar saldo))
-		cliente --> sacar((Sacar))
-		cliente --> depositar((Depositar))
-		iniciar -. inclui .-> identificar
+flowchart TD
+    start([Início]) --> account[Solicitar número da conta]
+    account --> menu{Opção do menu}
+    menu -->|1| balance[Buscar conta e exibir saldo]
+    menu -->|2| deposit[Solicitar valor do depósito]
+    menu -->|3| withdraw[Solicitar valor do saque]
+    menu -->|4| statement[Buscar e exibir transações da conta]
+    menu -->|0| end([Encerrar])
+    menu -->|Outra| invalid[Informar opção inválida]
+    invalid --> menu
+    deposit --> find[Buscar conta pelo número]
+    withdraw --> find
+    balance --> find
+    statement --> find
+    find -->|Não encontrada| missing[AccountNotFoundException]
+    find -->|Encontrada| operation{Operação}
+    operation -->|Saldo| show[Exibir Balance]
+    operation -->|Extrato| list[Consultar Transactions por AccountId]
+    operation -->|Depósito ou saque| validate{Valor maior que zero?}
+    validate -->|Não| invalidAmount[InvalidTransactionAmountException]
+    validate -->|Sim| kind{Saque?}
+    kind -->|Não: depósito| update[Atualizar saldo e criar transação]
+    kind -->|Sim| enough{Saldo suficiente?}
+    enough -->|Não| insufficient[InsufficientBalanceException]
+    enough -->|Sim| update
+    update --> save[Salvar alterações no PostgreSQL]
+    show --> menu
+    list --> menu
+    save --> menu
+    missing --> error[Exceção não capturada]
+    invalidAmount --> error
+    insufficient --> error
+    error --> stop([Operação interrompida])
 ```
 
-<details>
-<summary>English version</summary>
+## Banco de dados
 
-## ATM-simulator
-
-This project is a C# object-oriented programming challenge for practicing the **SOLID** principles, using an ATM simulation as its context.
-
-![C#](https://img.shields.io/badge/C%23-language-239120?logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-platform-512BD4?logo=dotnet&logoColor=white)
-
-### How to run
-
-1. Install the **.NET SDK**.
-2. Clone the repository and open the project folder.
-3. Locate the `.csproj` file and run:
-
-```bash
-dotnet restore <path-to-project.csproj>
-dotnet run --project <path-to-project.csproj>
-```
-
-Replace `<path-to-project.csproj>` with the path to the file you found. The `dotnet run` command builds and starts the program.
-
-### Diagrams
-
-The diagrams below show a conceptual domain model and an expected use flow for the simulation.
-
-#### Classes
+O contexto usa PostgreSQL (banco `ATM`). `Type` é armazenado como inteiro: `Deposit = 0`, `Withdraw = 1`. A FK `AccountId` é obrigatória, indexada e configurada com exclusão em cascata.
 
 ```mermaid
-classDiagram
-		class CaixaEletronico {
-			+iniciarAtendimento()
-		}
-		class Cliente {
-			+identificar()
-		}
-		class Conta {
-			+consultarSaldo()
-			+realizarOperacao()
-		}
-		class Operacao {
-			<<interface>>
-			+executar(conta)
-		}
-		class Saque
-		class Deposito
-		class ConsultaSaldo
-		Cliente --> CaixaEletronico : uses
-		CaixaEletronico --> Conta : serves
-		Conta --> Operacao : accepts
-		Operacao <|.. Saque
-		Operacao <|.. Deposito
-		Operacao <|.. ConsultaSaldo
+erDiagram
+    Accounts ||--o{ Transactions : possui
+    Accounts {
+        int Id PK
+        string Name "nullable"
+        int NumberAccount
+        decimal Balance
+    }
+    Transactions {
+        int Id PK
+        decimal Value
+        int Type "0 Deposit, 1 Withdraw"
+        datetime DateTime
+        int AccountId FK
+    }
 ```
 
-#### Use case
-
-```mermaid
-flowchart LR
-		cliente[Customer] --> iniciar((Start session))
-		cliente --> identificar((Identify))
-		cliente --> consultar((Check balance))
-		cliente --> sacar((Withdraw))
-		cliente --> depositar((Deposit))
-		iniciar -. includes .-> identificar
-```
-
-</details>
+As migrações `RenomeiaTabela` e `UpdateAccountModel` criam as tabelas `Accounts` e `Transactions` e renomeiam `Accounts.Holder` para `Accounts.Name`; `ATM_simulatorContextModelSnapshot` registra o modelo atual.
